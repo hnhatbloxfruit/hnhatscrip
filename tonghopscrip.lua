@@ -44,6 +44,19 @@ local function clampText(obj, maxSize)
     c.Parent = obj
 end
 
+-- HIỆU ỨNG SÁNG (VIỀN HỒNG NHẤP NHÁY)
+local function addGlow(obj)
+    local st = Instance.new("UIStroke")
+    st.Thickness = 2
+    st.Color = Color3.fromRGB(255, 0, 140)
+    st.Transparency = 0.2
+    st.Parent = obj
+    TweenService:Create(st,
+        TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Transparency = 0.8}):Play()
+    return st
+end
+
 -- AVATAR FLOATING
 local avatar = Instance.new("ImageButton")
 avatar.Size = UDim2.fromOffset(58, 58)
@@ -77,9 +90,9 @@ menuStroke.Parent = menu
 local menuGradient = Instance.new("UIGradient")
 menuGradient.Rotation = 60
 menuGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
-    ColorSequenceKeypoint.new(0.6, Color3.fromRGB(5, 5, 8)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 12, 16))
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 6, 48)),
+    ColorSequenceKeypoint.new(0.6, Color3.fromRGB(10, 4, 22)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(4, 2, 10))
 })
 menuGradient.Parent = menu
 
@@ -150,9 +163,9 @@ else
             {Position = UDim2.fromScale(x2, y2)}):Play()
     end
 
-    nebula(Color3.fromRGB(60, 80, 255), 320, 0.2, 0.3, 0.45, 0.6, 9)
-    nebula(Color3.fromRGB(150, 60, 255), 280, 0.8, 0.7, 0.55, 0.35, 11)
-    nebula(Color3.fromRGB(0, 190, 255), 220, 0.6, 0.15, 0.3, 0.8, 13)
+    nebula(Color3.fromRGB(255, 0, 130), 320, 0.2, 0.3, 0.45, 0.6, 9)
+    nebula(Color3.fromRGB(150, 0, 255), 280, 0.8, 0.7, 0.55, 0.35, 11)
+    nebula(Color3.fromRGB(0, 200, 255), 220, 0.6, 0.15, 0.3, 0.8, 13)
 
     local stars = {}
     for i = 1, 70 do
@@ -287,7 +300,7 @@ clampText(adminHeaderText, 11)
 local close = Instance.new("TextButton")
 close.Size = UDim2.fromOffset(38, 38)
 close.Position = UDim2.new(1, -48, 0, 10)
-close.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+close.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
 close.BackgroundTransparency = 0.35
 close.Text = "×"
 close.TextColor3 = Color3.new(1, 1, 1)
@@ -323,6 +336,31 @@ local function makeButton(text, icon, y)
     p.PaddingLeft = UDim.new(0, 14)
     p.Parent = b
 
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1
+    stroke.Color = Color3.fromRGB(70, 70, 85)
+    stroke.Transparency = 0.4
+    stroke.Parent = b
+
+    local grad = Instance.new("UIGradient")
+    grad.Rotation = 0
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 55, 110)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(45, 35, 75))
+    })
+    grad.Parent = b
+
+    local accent = Instance.new("Frame")
+    accent.Name = "Accent"
+    accent.Size = UDim2.fromOffset(3, 26)
+    accent.Position = UDim2.fromOffset(0, 13)
+    accent.BackgroundColor3 = Color3.fromRGB(255, 0, 140)
+    accent.BorderSizePixel = 0
+    accent.Visible = false
+    accent.Parent = b
+    corner(accent, 2)
+    addGlow(b)
+
     return b
 end
 
@@ -330,6 +368,16 @@ local homeButton = makeButton("Home", "⌂", 5)
 local aboutButton = makeButton("Về Hub", "ⓘ", 65)
 local fruitButton = makeButton("Blox Fruit", "■", 125)
 local otherButton = makeButton("Khác", "✦", 185)
+
+local function setNavActive(b, on)
+    b.BackgroundColor3 = on and Color3.fromRGB(130, 50, 200) or Color3.fromRGB(60, 48, 95)
+    b.BackgroundTransparency = on and 0 or 0.1
+    b.TextColor3 = Color3.new(1, 1, 1)
+    local grad = b:FindFirstChildOfClass("UIGradient")
+    if grad then grad.Enabled = not on end
+    local accent = b:FindFirstChild("Accent")
+    if accent then accent.Visible = false end
+end
 
 -- CONTENT
 local content = Instance.new("Frame")
@@ -829,7 +877,7 @@ local function createVeHubPage()
         local b = Instance.new("TextButton")
         b.Size = UDim2.new(1, -20, 0, 30)
         b.Position = UDim2.fromOffset(10, y)
-        b.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+        b.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
         b.BackgroundTransparency = 0.35
         b.Text = text
         b.TextColor3 = Color3.new(1, 1, 1)
@@ -882,7 +930,7 @@ local function createVeHubPage()
     local copyBtn = Instance.new("TextButton")
     copyBtn.Size = UDim2.new(1, -24, 0, 28)
     copyBtn.Position = UDim2.fromOffset(12, 260)
-    copyBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+    copyBtn.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
     copyBtn.BackgroundTransparency = 0.35
     copyBtn.Text = "Copy Server Info"
     copyBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -896,7 +944,7 @@ local function createVeHubPage()
     local rejoinBtn = Instance.new("TextButton")
     rejoinBtn.Size = UDim2.new(1, -24, 0, 28)
     rejoinBtn.Position = UDim2.fromOffset(12, 294)
-    rejoinBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+    rejoinBtn.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
     rejoinBtn.BackgroundTransparency = 0.35
     rejoinBtn.Text = "Rejoin Server"
     rejoinBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -1003,7 +1051,7 @@ local function createFruitPage()
         b.Name = text
         b.Size = UDim2.new(1, -28, 0, 32)
         b.Position = UDim2.fromOffset(14, y)
-        b.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+        b.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
         b.BackgroundTransparency = 0.35
         b.BorderSizePixel = 0
         b.Text = text
@@ -1015,6 +1063,7 @@ local function createFruitPage()
         b.Parent = page
         corner(b, 7)
         clampText(b, 12)
+        addGlow(b)
         return b
     end
 
@@ -1167,7 +1216,7 @@ local function refreshFlyButton()
         flyButtonRef.Text = flying and "Fly: BẬT" or "Fly: TẮT"
         flyButtonRef.BackgroundColor3 = flying
             and Color3.fromRGB(0, 120, 70)
-            or Color3.fromRGB(28, 28, 32)
+            or Color3.fromRGB(36, 18, 56)
     end
 end
 
@@ -1287,7 +1336,7 @@ local function styleToggle(btn, name, on)
         btn.Text = name .. (on and ": BẬT" or ": TẮT")
         btn.BackgroundColor3 = on
             and Color3.fromRGB(0, 120, 70)
-            or Color3.fromRGB(28, 28, 32)
+            or Color3.fromRGB(36, 18, 56)
     end
 end
 
@@ -1465,7 +1514,7 @@ local function createOtherPage()
         b.Name = text
         b.Size = UDim2.new(1, -28, 0, 32)
         b.Position = UDim2.fromOffset(14, y)
-        b.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+        b.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
         b.BackgroundTransparency = 0.35
         b.BorderSizePixel = 0
         b.Text = text
@@ -1645,27 +1694,26 @@ local currentPage = "Home"
 local function showPage(page)
     currentPage = page
     for _, b in ipairs({homeButton, aboutButton, fruitButton, otherButton}) do
-        b.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
-        b.BackgroundTransparency = 0.35
+        setNavActive(b, false)
     end
 
     local oldPage = content:FindFirstChild("OtherPage")
     if oldPage then oldPage:Destroy() end
 
     if page == "Home" then
-        homeButton.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+        setNavActive(homeButton, true)
         homePage.Visible = true
     else
         homePage.Visible = false
 
         if page == "Về Hub" then
-            aboutButton.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+            setNavActive(aboutButton, true)
             createVeHubPage()
         elseif page == "Khác" then
-            otherButton.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+            setNavActive(otherButton, true)
             createOtherPage()
         else
-            fruitButton.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+            setNavActive(fruitButton, true)
             createFruitPage()
         end
     end
@@ -1931,7 +1979,7 @@ end)
 local resize = Instance.new("TextButton")
 resize.Size = UDim2.fromOffset(28, 28)
 resize.Position = UDim2.new(1, -30, 1, -30)
-resize.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+resize.BackgroundColor3 = Color3.fromRGB(36, 18, 56)
 resize.BackgroundTransparency = 0.35
 resize.Text = "↘"
 resize.TextColor3 = Color3.new(1, 1, 1)
