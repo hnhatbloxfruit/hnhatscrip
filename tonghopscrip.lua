@@ -1028,7 +1028,7 @@ local function createFruitPage()
     page.BorderSizePixel = 0
     page.ScrollBarThickness = 3
     page.ScrollBarImageColor3 = Color3.fromRGB(130, 130, 140)
-    page.CanvasSize = UDim2.fromOffset(0, 485)
+    page.CanvasSize = UDim2.fromOffset(0, 525)
     page.ClipsDescendants = true
     page.Parent = content
     corner(page, 12)
@@ -1069,7 +1069,7 @@ local function createFruitPage()
 
     local status = Instance.new("TextLabel")
     status.Size = UDim2.new(1, -28, 0, 36)
-    status.Position = UDim2.fromOffset(14, 378)
+    status.Position = UDim2.fromOffset(14, 418)
     status.BackgroundTransparency = 1
     status.Text = ""
     status.TextColor3 = Color3.fromRGB(180, 180, 190)
@@ -1084,7 +1084,7 @@ local function createFruitPage()
 
     local noticeFrame = Instance.new("Frame")
     noticeFrame.Size = UDim2.new(1, -28, 0, 56)
-    noticeFrame.Position = UDim2.fromOffset(14, 420)
+    noticeFrame.Position = UDim2.fromOffset(14, 460)
     noticeFrame.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
     noticeFrame.BackgroundTransparency = 0.2
     noticeFrame.BorderSizePixel = 0
@@ -1148,6 +1148,7 @@ local function createFruitPage()
     local nightHopButton = makeFruitBox("Night Hub Hop", 258)
     local quantomButton = makeFruitBox("QuantomOnyx", 298)
     local realkidButton = makeFruitBox("realkid (key)", 338)
+    local framBotyButton = makeFruitBox("Fram bouty", 378)
 
     backButton.MouseButton1Click:Connect(function()
         runTask("Back Hub", function()
@@ -1201,6 +1202,12 @@ local function createFruitPage()
         runTask("realkid", function()
             getgenv().Key = ""
             loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua"))()
+        end)
+    end)
+
+    framBotyButton.MouseButton1Click:Connect(function()
+        runTask("Fram bouty", function()
+            loadstring(game:HttpGet("https://id.tomroblox.com/raw/kairoblox/centu-hub-auto-bounty"))()
         end)
     end)
 end
