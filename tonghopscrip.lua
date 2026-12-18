@@ -1118,11 +1118,11 @@ local function createFruitPage()
 
     local function runTask(name, fn)
         setStatus("Đang chạy " .. name .. "...", YELLOW)
+        rememberLaunch(name)
         task.spawn(function()
             local ok, err = pcall(fn)
             if ok then
                 setStatus("Đã gọi " .. name .. ".", GREEN)
-            rememberLaunch(name)
                 menu.Visible = false
             else
                 setStatus("Lỗi " .. name .. ": " .. tostring(err), RED)
@@ -1392,19 +1392,16 @@ local autoEnabled = true
 
 local function loadAutoScript()
     local raw = ""
-    -- Ưu tiên file: đây là nơi lưu bền qua các lần vào game
-    local okFile, fileRaw = pcall(function()
-        if isfile and readfile and isfile(AUTO_FILE) then
-            return tostring(readfile(AUTO_FILE))
+    -- Ưu tiên giá trị mới nhất trong phiên (getgenv), sau đó mới đọc file
+    pcall(function()
+        if getgenv and getgenv().HNMOD_AUTO then
+            raw = tostring(getgenv().HNMOD_AUTO)
         end
-        return nil
     end)
-    if okFile and fileRaw then
-        raw = fileRaw
-    else
+    if raw == "" then
         pcall(function()
-            if getgenv and getgenv().HNMOD_AUTO then
-                raw = tostring(getgenv().HNMOD_AUTO)
+            if isfile and readfile and isfile(AUTO_FILE) then
+                raw = tostring(readfile(AUTO_FILE))
             end
         end)
     end
@@ -1412,7 +1409,7 @@ local function loadAutoScript()
     if name then
         return name, flag == "1"
     end
-    return raw, true
+    return raw, false
 end
 
 local function saveAutoScript(name, enabled)
@@ -1427,6 +1424,8 @@ local function saveAutoScript(name, enabled)
     local ok, err = pcall(writefile, AUTO_FILE, raw)
     if not ok then
         warn("[HNMOD] Không lưu được tự bật: " .. tostring(err))
+    else
+        warn("[HNMOD] Đã lưu tự bật: " .. name)
     end
 end
 
@@ -1462,6 +1461,8 @@ local function runAutoScript()
     end
     local key = string.lower(autoScriptName)
     autoMsg = "Đang tự bật: " .. autoScriptName
+
+    -- Mở trang Blox Fruit ở chế độ ẩn để tìm nút, rồi quay về Home
     showPage("Blox Fruit")
 
     local btn
@@ -1475,6 +1476,7 @@ local function runAutoScript()
     if not btn then
         autoMsg = "Không tìm thấy nút: " .. autoScriptName
         warn("[HNMOD] Tự bật: không tìm thấy nút '" .. autoScriptName .. "'")
+        showPage("Home")
         return
     end
 
@@ -1485,6 +1487,8 @@ local function runAutoScript()
         autoMsg = "Lỗi tự bật: " .. tostring(err)
         warn("[HNMOD] Tự bật lỗi: " .. tostring(err))
     end
+
+    showPage("Home")
 end
 
 -- TRANG KHÁC
@@ -1664,9 +1668,9 @@ local function createOtherPage()
     autoBox.BackgroundColor3 = Color3.fromRGB(60, 20, 90)
     autoBox.BackgroundTransparency = 0
     autoBox.BorderSizePixel = 0
-    autoBox.PlaceholderText = "Nhập tên script, ví dụ: Redz Hub"
+    autoBox.PlaceholderText = "ví dụ: redz"
     autoBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 160)
-    autoBox.Text = autoScriptName
+    autoBox.Text = ""
     autoBox.TextColor3 = Color3.new(1, 1, 1)
     autoBox.TextSize = 13
     autoBox.Font = Enum.Font.GothamBold
@@ -1693,7 +1697,7 @@ local function createOtherPage()
         if autoScriptName == "" then
             autoStatus.Text = "Nhập tên script, bấm ra ngoài ô để lưu."
         else
-            autoStatus.Text = "Đang lưu: " .. autoScriptName .. " (" .. (autoEnabled and "ON" or "OFF") .. ")"
+            autoStatus.Text = "Đã lưu: " .. autoScriptName .. " (" .. (autoEnabled and "ON" or "OFF") .. ")"
         end
     end
     refreshStatus()
@@ -1709,15 +1713,17 @@ local function createOtherPage()
     -- Lưu khi bấm Enter hoặc rời khỏi ô nhập, và báo rõ đã lưu gì
     local function doSave()
         local name = (string.gsub(autoBox.Text, "^%s*(.-)%s*$", "%1"))
-        autoBox.Text = name
-        saveAutoScript(name, autoEnabled)
         if name == "" then
-            autoStatus.Text = "Đã xóa tự động bật."
-        else
-            autoStatus.Text = "Đã lưu: " .. name .. " (" .. (autoEnabled and "ON" or "OFF") .. ")"
+            autoStatus.Text = autoScriptName ~= ""
+                and ("Đã lưu: " .. autoScriptName .. " (" .. (autoEnabled and "ON" or "OFF") .. ")")
+                or "Nhập tên script."
+            return
         end
+        saveAutoScript(name, autoEnabled)
+        autoStatus.Text = "Đã lưu: " .. name .. " (" .. (autoEnabled and "ON" or "OFF") .. ")"
     end
 
+    autoBox:GetPropertyChangedSignal("Text"):Connect(doSave)
     autoBox.FocusLost:Connect(doSave)
 
     toggleBtn.MouseButton1Click:Connect(function()
@@ -1727,7 +1733,6 @@ local function createOtherPage()
             autoStatus.Text = "Hãy nhập tên script trước."
         else
             saveAutoScript(name, not autoEnabled)
-            autoBox.Text = name
             refreshToggle()
             refreshStatus()
         end
@@ -2113,7 +2118,7 @@ end)
 
 -- MỞ MENU KHI KHỞI ĐỘNG
 task.delay(0.3, openMenu)
-task.delay(1, function()
+task.delay(0.3, function()
     local ok, err = pcall(runAutoScript)
     if not ok then
         autoMsg = "Lỗi tự bật: " .. tostring(err)
