@@ -1019,6 +1019,8 @@ local function createVeHubPage()
 end
 
 -- TRANG BLOX FRUIT
+local rememberLaunch = function() end
+
 local function createFruitPage()
     local page = Instance.new("ScrollingFrame")
     page.Name = "OtherPage"
@@ -1120,6 +1122,7 @@ local function createFruitPage()
             local ok, err = pcall(fn)
             if ok then
                 setStatus("Đã gọi " .. name .. ".", GREEN)
+            rememberLaunch(name)
                 menu.Visible = false
             else
                 setStatus("Lỗi " .. name .. ": " .. tostring(err), RED)
@@ -1381,111 +1384,108 @@ local function setNoclip(on)
     styleToggle(noclipButtonRef, "Noclip", on)
 end
 
--- TỐC ĐỘ CHẠY
-local speedOn = false
-local speedButtonRef
-local speedValue = 60
+-- TỰ ĐỘNG BẬT SCRIPT KHI MỞ MENU
+local AUTO_FILE = "hnmod_auto.txt"
+local autoScriptName = ""
 
-local function applySpeed(val)
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        hum.WalkSpeed = val
-    end
-end
+local autoEnabled = true
 
-local function setSpeed(on)
-    speedOn = on
-    if on then
-        applySpeed(speedValue)
+local function loadAutoScript()
+    local raw = ""
+    -- Ưu tiên file: đây là nơi lưu bền qua các lần vào game
+    local okFile, fileRaw = pcall(function()
+        if isfile and readfile and isfile(AUTO_FILE) then
+            return tostring(readfile(AUTO_FILE))
+        end
+        return nil
+    end)
+    if okFile and fileRaw then
+        raw = fileRaw
     else
-        applySpeed(16)
-    end
-    styleToggle(speedButtonRef, "Speed", on)
-end
-
--- NHẢY CAO + LOW GRAVITY
-local jumpOn = false
-local jumpButtonRef
-local jumpValue = 100
-local gravityValue = 50
-
-local function applyJump(on)
-    local char = player.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        if on then
-            hum.UseJumpPower = true
-            hum.JumpPower = jumpValue
-        else
-            hum.JumpPower = 50
-        end
-    end
-    workspace.Gravity = on and gravityValue or 196.2
-end
-
-local function setJump(on)
-    jumpOn = on
-    applyJump(on)
-    styleToggle(jumpButtonRef, "Jump + Low Grav", on)
-end
-
--- ĐỔI MÀU NHÂN VẬT (CẦU VỒNG 7 SẮC LIÊN TỤC)
-local colorOn = false
-local colorButtonRef
-local colorConn
-local rainbowHue = 0
-
-local function applyRainbow()
-    local char = player.Character
-    if not char then return end
-
-    rainbowHue += 0.01
-    if rainbowHue > 1 then rainbowHue -= 1 end
-
-    for _, part in ipairs(char:GetDescendants()) do
-        if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-            part.Color = Color3.fromHSV(rainbowHue, 1, 1)
-        end
-    end
-end
-
-local function setColor(on)
-    colorOn = on
-
-    if colorConn then
-        colorConn:Disconnect()
-        colorConn = nil
-    end
-
-    if on then
-        colorConn = RunService.RenderStepped:Connect(function()
-            if not gui.Parent then
-                setColor(false)
-                return
+        pcall(function()
+            if getgenv and getgenv().HNMOD_AUTO then
+                raw = tostring(getgenv().HNMOD_AUTO)
             end
-            applyRainbow()
         end)
-    else
-        local char = player.Character
-        if char then
-            for _, part in ipairs(char:GetDescendants()) do
-                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-                    part.Color = Color3.fromRGB(255, 255, 255)
-                end
+    end
+    local name, flag = string.match(raw, "^(.-)|([01])$")
+    if name then
+        return name, flag == "1"
+    end
+    return raw, true
+end
+
+local function saveAutoScript(name, enabled)
+    autoScriptName = name
+    autoEnabled = enabled
+    local raw = name .. "|" .. (enabled and "1" or "0")
+    pcall(function() getgenv().HNMOD_AUTO = raw end)
+    if not writefile then
+        warn("[HNMOD] Executor không có writefile, tự bật chỉ nhớ trong phiên này")
+        return
+    end
+    local ok, err = pcall(writefile, AUTO_FILE, raw)
+    if not ok then
+        warn("[HNMOD] Không lưu được tự bật: " .. tostring(err))
+    end
+end
+
+autoScriptName, autoEnabled = loadAutoScript()
+warn("[HNMOD] Tự bật đang lưu: [" .. autoScriptName .. "] trạng thái: " .. (autoEnabled and "ON" or "OFF"))
+
+rememberLaunch = function(name)
+    saveAutoScript(name, autoEnabled)
+end
+
+-- Bấm nút bằng cách mô phỏng click, thử lần lượt các cách executor hỗ trợ
+local function clickButton(btn)
+    if firesignal then
+        return pcall(firesignal, btn.MouseButton1Click)
+    end
+    if getconnections then
+        for _, c in ipairs(getconnections(btn.MouseButton1Click)) do
+            if c.Function then
+                return pcall(c.Function)
             end
         end
     end
-
-    styleToggle(colorButtonRef, "Color RGB", on)
+    return false, "executor không hỗ trợ firesignal/getconnections"
 end
 
--- RESPAWN: apply lại các hiệu ứng đang bật
-player.CharacterAdded:Connect(function()
-    task.wait(0.5)
-    if speedOn then applySpeed(speedValue) end
-    if jumpOn then applyJump(true) end
-end)
+local autoMsg = ""
+local showPage
+
+local function runAutoScript()
+    if autoScriptName == "" or not autoEnabled then
+        autoMsg = ""
+        return
+    end
+    local key = string.lower(autoScriptName)
+    autoMsg = "Đang tự bật: " .. autoScriptName
+    showPage("Blox Fruit")
+
+    local btn
+    for _, d in ipairs(content:GetDescendants()) do
+        if d:IsA("TextButton") and string.find(string.lower(d.Text), key, 1, true) then
+            btn = d
+            break
+        end
+    end
+
+    if not btn then
+        autoMsg = "Không tìm thấy nút: " .. autoScriptName
+        warn("[HNMOD] Tự bật: không tìm thấy nút '" .. autoScriptName .. "'")
+        return
+    end
+
+    local ok, err = clickButton(btn)
+    if ok then
+        autoMsg = "Đã tự bật: " .. autoScriptName
+    else
+        autoMsg = "Lỗi tự bật: " .. tostring(err)
+        warn("[HNMOD] Tự bật lỗi: " .. tostring(err))
+    end
+end
 
 -- TRANG KHÁC
 local function createOtherPage()
@@ -1497,7 +1497,7 @@ local function createOtherPage()
     page.BorderSizePixel = 0
     page.ScrollBarThickness = 4
     page.ScrollBarImageColor3 = Color3.fromRGB(130, 130, 140)
-    page.CanvasSize = UDim2.fromOffset(0, 410)
+    page.CanvasSize = UDim2.fromOffset(0, 345)
     page.ScrollingEnabled = true
     page.ClipsDescendants = true
     page.Parent = content
@@ -1655,50 +1655,110 @@ local function createOtherPage()
         setNoclip(not noclip)
     end)
 
-    local speedButton = makeBox("Speed", 194)
-    speedButtonRef = speedButton
-    styleToggle(speedButton, "Speed", speedOn)
-    speedButton.MouseButton1Click:Connect(function()
-        setSpeed(not speedOn)
-    end)
+    makeHubText(page, "⚡ TỰ ĐỘNG BẬT SCRIPT", 14, 200, 1, 22, 13,
+        Color3.fromRGB(255, 80, 160), true)
 
-    makeSlider(234, "Tốc độ chạy", 16, 200,
-        function() return speedValue end,
-        function(v)
-            speedValue = v
-            if speedOn then applySpeed(v) end
-        end)
+    local autoBox = Instance.new("TextBox")
+    autoBox.Size = UDim2.new(1, -28, 0, 34)
+    autoBox.Position = UDim2.fromOffset(14, 226)
+    autoBox.BackgroundColor3 = Color3.fromRGB(60, 20, 90)
+    autoBox.BackgroundTransparency = 0
+    autoBox.BorderSizePixel = 0
+    autoBox.PlaceholderText = "Nhập tên script, ví dụ: Redz Hub"
+    autoBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 160)
+    autoBox.Text = autoScriptName
+    autoBox.TextColor3 = Color3.new(1, 1, 1)
+    autoBox.TextSize = 13
+    autoBox.Font = Enum.Font.GothamBold
+    autoBox.ClearTextOnFocus = false
+    autoBox.Parent = page
+    corner(autoBox, 7)
+    clampText(autoBox, 13)
+    local boxStroke = Instance.new("UIStroke")
+    boxStroke.Thickness = 2
+    boxStroke.Color = Color3.fromRGB(255, 0, 140)
+    boxStroke.Parent = autoBox
 
-    local jumpButton = makeBox("Jump + Low Grav", 290)
-    jumpButtonRef = jumpButton
-    styleToggle(jumpButton, "Jump + Low Grav", jumpOn)
-    jumpButton.MouseButton1Click:Connect(function()
-        setJump(not jumpOn)
-    end)
+    local toggleBtn = makeBox("", 270)
 
-    local colorButton = makeBox("Color RGB", 330)
-    colorButtonRef = colorButton
-    styleToggle(colorButton, "Color RGB", colorOn)
-    colorButton.MouseButton1Click:Connect(function()
-        setColor(not colorOn)
-    end)
+    local function refreshToggle()
+        toggleBtn.Text = autoEnabled and "Tự bật: ON" or "Tự bật: OFF"
+        toggleBtn.BackgroundColor3 = autoEnabled and Color3.fromRGB(0, 120, 70) or Color3.fromRGB(36, 18, 56)
+    end
+    refreshToggle()
 
-    local hixboxButton = makeBox("Hixbox", 370)
-    hixboxButton.MouseButton1Click:Connect(function()
-        local ok, err = pcall(function()
-            loadstring(game:HttpGet("https://pastefy.app/EmbGfGeO/raw"))()
-        end)
-        if ok then
-            menu.Visible = false
+    local autoStatus = makeHubText(page, "", 14, 310, 1, 20, 11, Color3.fromRGB(255, 230, 0))
+
+    local function refreshStatus()
+        if autoScriptName == "" then
+            autoStatus.Text = "Nhập tên script, bấm ra ngoài ô để lưu."
         else
-            warn("[HNMOD] Lỗi Hixbox: " .. tostring(err))
+            autoStatus.Text = "Đang lưu: " .. autoScriptName .. " (" .. (autoEnabled and "ON" or "OFF") .. ")"
+        end
+    end
+    refreshStatus()
+    if autoMsg ~= "" then
+        autoStatus.Text = autoMsg
+    end
+
+    -- Khi đang gõ: báo cho người dùng biết cần xác nhận
+    autoBox.Focused:Connect(function()
+        autoStatus.Text = "Gõ xong bấm Enter hoặc bấm ra ngoài để lưu."
+    end)
+
+    -- Lưu khi bấm Enter hoặc rời khỏi ô nhập, và báo rõ đã lưu gì
+    local function doSave()
+        local name = (string.gsub(autoBox.Text, "^%s*(.-)%s*$", "%1"))
+        autoBox.Text = name
+        saveAutoScript(name, autoEnabled)
+        if name == "" then
+            autoStatus.Text = "Đã xóa tự động bật."
+        else
+            autoStatus.Text = "Đã lưu: " .. name .. " (" .. (autoEnabled and "ON" or "OFF") .. ")"
+        end
+    end
+
+    autoBox.FocusLost:Connect(doSave)
+
+    toggleBtn.MouseButton1Click:Connect(function()
+        local name = (string.gsub(autoBox.Text, "^%s*(.-)%s*$", "%1"))
+        if name == "" then name = autoScriptName end
+        if name == "" then
+            autoStatus.Text = "Hãy nhập tên script trước."
+        else
+            saveAutoScript(name, not autoEnabled)
+            autoBox.Text = name
+            refreshToggle()
+            refreshStatus()
         end
     end)
 end
 
 local currentPage = "Home"
 
-local function showPage(page)
+-- HIỆU ỨNG KHI CHUYỂN TRANG: trượt nhẹ vào + phóng to từ nhỏ
+local function playPageIn(obj)
+    if not obj then return end
+    local startPos = obj.Position
+    obj.Position = startPos + UDim2.fromOffset(40, 0)
+
+    local sc = Instance.new("UIScale")
+    sc.Scale = 0.92
+    sc.Parent = obj
+
+    TweenService:Create(obj,
+        TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+        {Position = startPos}):Play()
+    TweenService:Create(sc,
+        TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Scale = 1}):Play()
+
+    task.delay(0.5, function()
+        if sc and sc.Parent then sc:Destroy() end
+    end)
+end
+
+showPage = function(page)
     currentPage = page
     for _, b in ipairs({homeButton, aboutButton, fruitButton, otherButton}) do
         setNavActive(b, false)
@@ -1724,6 +1784,8 @@ local function showPage(page)
             createFruitPage()
         end
     end
+    local target = (page == "Home") and homePage or content:FindFirstChild("OtherPage")
+    playPageIn(target)
 end
 
 homeButton.MouseButton1Click:Connect(function() showPage("Home") end)
@@ -2051,3 +2113,10 @@ end)
 
 -- MỞ MENU KHI KHỞI ĐỘNG
 task.delay(0.3, openMenu)
+task.delay(1, function()
+    local ok, err = pcall(runAutoScript)
+    if not ok then
+        autoMsg = "Lỗi tự bật: " .. tostring(err)
+        warn("[HNMOD] " .. autoMsg)
+    end
+end)
