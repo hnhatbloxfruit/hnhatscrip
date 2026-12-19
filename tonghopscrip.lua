@@ -1030,7 +1030,7 @@ local function createFruitPage()
     page.BorderSizePixel = 0
     page.ScrollBarThickness = 3
     page.ScrollBarImageColor3 = Color3.fromRGB(130, 130, 140)
-    page.CanvasSize = UDim2.fromOffset(0, 525)
+    page.CanvasSize = UDim2.fromOffset(0, 565)
     page.ClipsDescendants = true
     page.Parent = content
     corner(page, 12)
@@ -1071,7 +1071,7 @@ local function createFruitPage()
 
     local status = Instance.new("TextLabel")
     status.Size = UDim2.new(1, -28, 0, 36)
-    status.Position = UDim2.fromOffset(14, 418)
+    status.Position = UDim2.fromOffset(14, 458)
     status.BackgroundTransparency = 1
     status.Text = ""
     status.TextColor3 = Color3.fromRGB(180, 180, 190)
@@ -1086,7 +1086,7 @@ local function createFruitPage()
 
     local noticeFrame = Instance.new("Frame")
     noticeFrame.Size = UDim2.new(1, -28, 0, 56)
-    noticeFrame.Position = UDim2.fromOffset(14, 460)
+    noticeFrame.Position = UDim2.fromOffset(14, 500)
     noticeFrame.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
     noticeFrame.BackgroundTransparency = 0.2
     noticeFrame.BorderSizePixel = 0
@@ -1153,6 +1153,7 @@ local function createFruitPage()
     local realkidButton = makeFruitBox("Realkid (key : REALKIDHEHEFREE)", 338)
     local framBotyButton = makeFruitBox("Fram bouty", 378)
     local copyKeyButton = makeFruitBox("Copy key", 338)
+    local kaitunButton = makeFruitBox("Kaitun hub", 418)
     realkidButton.Size = UDim2.new(0.7, -18, 0, 32)
     copyKeyButton.Position = UDim2.new(0.7, 4, 0, 338)
     copyKeyButton.Size = UDim2.new(0.3, -18, 0, 32)
@@ -1231,6 +1232,12 @@ local function createFruitPage()
         else
             setStatus("Không copy được key (executor không hỗ trợ clipboard)", RED)
         end
+    end)
+
+    kaitunButton.MouseButton1Click:Connect(function()
+        runTask("Kaitun hub", function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/ninhcac/luaskid/refs/heads/main/skidkaitun.lua"))()
+        end)
     end)
 end
 
