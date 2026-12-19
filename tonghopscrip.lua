@@ -1150,13 +1150,9 @@ local function createFruitPage()
     local mainZButton = makeFruitBox("Main Z Series", 218)
     local nightHopButton = makeFruitBox("Night Hub Hop", 258)
     local quantomButton = makeFruitBox("QuantomOnyx", 298)
-    local realkidButton = makeFruitBox("Realkid (key : REALKIDHEHEFREE)", 338)
+    local realkidButton = makeFruitBox("Realkid (key)", 338)
     local framBotyButton = makeFruitBox("Fram bouty", 378)
-    local copyKeyButton = makeFruitBox("Copy key", 338)
     local kaitunButton = makeFruitBox("Kaitun hub", 418)
-    realkidButton.Size = UDim2.new(0.7, -18, 0, 32)
-    copyKeyButton.Position = UDim2.new(0.7, 4, 0, 338)
-    copyKeyButton.Size = UDim2.new(0.3, -18, 0, 32)
 
     backButton.MouseButton1Click:Connect(function()
         runTask("Back Hub", function()
@@ -1217,21 +1213,6 @@ local function createFruitPage()
         runTask("Fram bouty", function()
             loadstring(game:HttpGet("https://id.tomroblox.com/raw/kairoblox/centu-hub-auto-bounty"))()
         end)
-    end)
-
-    copyKeyButton.MouseButton1Click:Connect(function()
-        local ok = pcall(function()
-            if setclipboard then
-                setclipboard("REALKIDHEHEFREE")
-            else
-                error("executor không hỗ trợ setclipboard")
-            end
-        end)
-        if ok then
-            setStatus("Đã copy key: REALKIDHEHEFREE", GREEN)
-        else
-            setStatus("Không copy được key (executor không hỗ trợ clipboard)", RED)
-        end
     end)
 
     kaitunButton.MouseButton1Click:Connect(function()
