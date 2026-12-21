@@ -1030,7 +1030,7 @@ local function createFruitPage()
     page.BorderSizePixel = 0
     page.ScrollBarThickness = 3
     page.ScrollBarImageColor3 = Color3.fromRGB(130, 130, 140)
-    page.CanvasSize = UDim2.fromOffset(0, 565)
+    page.CanvasSize = UDim2.fromOffset(0, 605)
     page.ClipsDescendants = true
     page.Parent = content
     corner(page, 12)
@@ -1071,7 +1071,7 @@ local function createFruitPage()
 
     local status = Instance.new("TextLabel")
     status.Size = UDim2.new(1, -28, 0, 36)
-    status.Position = UDim2.fromOffset(14, 458)
+    status.Position = UDim2.fromOffset(14, 498)
     status.BackgroundTransparency = 1
     status.Text = ""
     status.TextColor3 = Color3.fromRGB(180, 180, 190)
@@ -1086,7 +1086,7 @@ local function createFruitPage()
 
     local noticeFrame = Instance.new("Frame")
     noticeFrame.Size = UDim2.new(1, -28, 0, 56)
-    noticeFrame.Position = UDim2.fromOffset(14, 500)
+    noticeFrame.Position = UDim2.fromOffset(14, 540)
     noticeFrame.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
     noticeFrame.BackgroundTransparency = 0.2
     noticeFrame.BorderSizePixel = 0
@@ -1118,7 +1118,7 @@ local function createFruitPage()
 
     local function runTask(name, fn)
         setStatus("Đang chạy " .. name .. "...", YELLOW)
-        rememberLaunch(name)
+        pcall(rememberLaunch, name) -- lỗi lưu không được phép chặn việc bật script
         task.spawn(function()
             local ok, err = pcall(fn)
             if ok then
@@ -1143,16 +1143,17 @@ local function createFruitPage()
             or (fluxus and fluxus.request)
     end
 
-    local backButton = makeFruitBox("Back Hub", 58)
-    local pvpButton = makeFruitBox("PVP (Key)", 98)
-    local bananaButton = makeFruitBox("Banana Hub", 138)
-    local redzButton = makeFruitBox("Redz Hub", 178)
-    local mainZButton = makeFruitBox("Main Z Series", 218)
-    local nightHopButton = makeFruitBox("Night Hub Hop", 258)
-    local quantomButton = makeFruitBox("QuantomOnyx", 298)
-    local realkidButton = makeFruitBox("Realkid (key)", 338)
-    local framBotyButton = makeFruitBox("Fram bouty", 378)
-    local kaitunButton = makeFruitBox("Kaitun hub", 418)
+    local teddyButton = makeFruitBox("Teddy Hub (pvp)", 58)
+    local backButton = makeFruitBox("Back Hub", 98)
+    local pvpButton = makeFruitBox("PVP (Key)", 138)
+    local bananaButton = makeFruitBox("Banana Hub", 178)
+    local redzButton = makeFruitBox("Redz Hub", 218)
+    local mainZButton = makeFruitBox("Main Z Series", 258)
+    local nightHopButton = makeFruitBox("Night Hub Hop", 298)
+    local quantomButton = makeFruitBox("QuantomOnyx", 338)
+    local realkidButton = makeFruitBox("Realkid (key)", 378)
+    local framBotyButton = makeFruitBox("Fram bouty", 418)
+    local kaitunButton = makeFruitBox("Kaitun hub", 458)
 
     backButton.MouseButton1Click:Connect(function()
         runTask("Back Hub", function()
@@ -1218,6 +1219,12 @@ local function createFruitPage()
     kaitunButton.MouseButton1Click:Connect(function()
         runTask("Kaitun hub", function()
             loadstring(game:HttpGet("https://raw.githubusercontent.com/ninhcac/luaskid/refs/heads/main/skidkaitun.lua"))()
+        end)
+    end)
+
+    teddyButton.MouseButton1Click:Connect(function()
+        runTask("Teddy Hub (pvp)", function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/teddyhubdev/diepvy/refs/heads/main/TeddyHub-AutoBounty-Ezz"))()
         end)
     end)
 end
